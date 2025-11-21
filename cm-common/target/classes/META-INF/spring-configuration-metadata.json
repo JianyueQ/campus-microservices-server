@@ -6,11 +6,6 @@
       "sourceType": "com.ccr.properties.AliOssProperties"
     },
     {
-      "name": "cm.amap",
-      "type": "com.ccr.properties.AmapProperties",
-      "sourceType": "com.ccr.properties.AmapProperties"
-    },
-    {
       "name": "cm.jwt",
       "type": "com.ccr.properties.JwtProperties",
       "sourceType": "com.ccr.properties.JwtProperties"
@@ -36,16 +31,6 @@
       "name": "cm.alioss.endpoint",
       "type": "java.lang.String",
       "sourceType": "com.ccr.properties.AliOssProperties"
-    },
-    {
-      "name": "cm.amap.base-url",
-      "type": "java.lang.String",
-      "sourceType": "com.ccr.properties.AmapProperties"
-    },
-    {
-      "name": "cm.amap.key",
-      "type": "java.lang.String",
-      "sourceType": "com.ccr.properties.AmapProperties"
     },
     {
       "name": "cm.jwt.admin-secret-key",

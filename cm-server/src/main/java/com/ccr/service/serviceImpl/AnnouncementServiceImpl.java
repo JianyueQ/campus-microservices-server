@@ -106,7 +106,9 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Override
     public AnnouncementDetailsVO getAnnouncementDetails(Long id) {
         Announcement announcement = announcementMapper.getAnnouncementDetails(id);
-
+        if (announcement == null){
+            throw new ParametersQuestionException(ParametersQuestionConstant.ANNOUNCEMENT_NOT_EXIST);
+        }
 //        Map<Object, Object> map = redisTemplate.opsForHash().entries(RedisConstant.JWT_ID_KEY + announcement.getUpdateUser());
 //        String realName = map.get(MapConstant.REAL_NAME).toString();
         AnnouncementDetailsVO announcementDetailsVO = new AnnouncementDetailsVO();

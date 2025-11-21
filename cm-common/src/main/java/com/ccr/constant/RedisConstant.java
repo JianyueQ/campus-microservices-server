@@ -35,6 +35,11 @@ public class RedisConstant {
     public static final String COURSE_SELECTED_COURSE = "course:selected:course:";
 
     /**
+     * 教师
+     */
+    public static final String TEACHER_LOGIN_ERROR_COUNT_KEY = "teacher:login:error:count:";
+
+    /**
      * 课程
      */
     public static final String TEACHER_COURSE_PAGE_KEY = "course:page:teacher:";
@@ -44,4 +49,5 @@ public class RedisConstant {
      * 考勤
      */
     public static final String ATTENDANCE_VERIFICATION_KEY = "attendance:";
+
 }

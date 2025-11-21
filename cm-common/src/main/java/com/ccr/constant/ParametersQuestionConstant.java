@@ -71,6 +71,7 @@ public class ParametersQuestionConstant {
     public static final String SELECTION_NOT_IN_TIME = "课程不在规定时间内,无法取消";
     public static final String ATTENDANCE_EXIST = "该课程已存在一个正在进行的签到";
     public static final String ATTENDANCE_ERROR = "课程发起签到异常";
+    public static final String STUDENT_HAS_COURSE = "学生存在课程信息无法删除";
 
     /**
      * 签到校验
@@ -84,4 +85,6 @@ public class ParametersQuestionConstant {
      */
     public static final String STUDENT_EXIST_COURSE_RECORD = "该学生已存在课程成绩";
     public static final String STUDENT_NOT_EXIST_COURSE_RECORD = "该学生不存在课程成绩,无法修改";
+
+    public static final String ANNOUNCEMENT_NOT_EXIST = "公告不存在";
 }

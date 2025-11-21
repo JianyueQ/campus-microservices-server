@@ -23,4 +23,5 @@ public class MessageConstant {
     public static final String USER_NOT_STUDENT = "该账户不是学生";
     public static final String USER_NOT_TEACHER = "该账户不是教师";
     public static final String SELECT_COURSE_INTERRUPTED = "选课操作被中断";
+    public static final String TOO_MANY_REQUESTS = "请求过于频繁，请稍后再试";
 }

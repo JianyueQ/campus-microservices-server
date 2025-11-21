@@ -6,9 +6,11 @@ import com.ccr.constant.RedisConstant;
 import com.ccr.context.BaseContext;
 import com.ccr.exception.RequestQuestionException;
 import com.ccr.properties.JwtProperties;
+import com.ccr.rateLimiter.RedisTokenBucketRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.util.RateLimiter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -29,6 +31,8 @@ public class StudentInterceptor implements HandlerInterceptor {
     private JwtProperties jwtProperties;
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
+    @Autowired
+    private RedisTokenBucketRateLimiter redisTokenBucketRateLimiter;
 
 
     @Override
@@ -56,6 +60,15 @@ public class StudentInterceptor implements HandlerInterceptor {
                     redisTemplate.expire(RedisConstant.JWT_ID_KEY + userId, RedisConstant.TOKEN_TTL, TimeUnit.HOURS);
                     BaseContext.setCurrentId(Long.parseLong(userId));
                     log.info("登录用户类型:{},当前登录的用户id为：{}", userMap.get(MapConstant.USER_TYPE), BaseContext.getCurrentId());
+
+                    //基于用户id进行限流
+                    //每个用户每秒最多1个请求,最大突发2个请求
+                    boolean tryAcquire = redisTokenBucketRateLimiter.tryAcquire(userId, 1, 2);
+                    log.info("用户id:{},限流结果:{}", userId, tryAcquire);
+                    if (!tryAcquire){
+                        response.setStatus(429);
+                        throw new RequestQuestionException(MessageConstant.TOO_MANY_REQUESTS);
+                    }
                     return true;
                 } else {
                     // 用户已在其他地方登录，当前会话已失效
@@ -66,6 +79,9 @@ public class StudentInterceptor implements HandlerInterceptor {
             //处于未登录状态
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             throw new RequestQuestionException(MessageConstant.PLEASE_LOGIN);
+        } catch (RequestQuestionException e){
+            log.error("{}", e.getMessage());
+            throw e;
         } catch (Exception e) {
             log.error("解析令牌失败：{}", e.getMessage());
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
