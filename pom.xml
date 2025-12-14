@@ -41,6 +41,7 @@
         <hutool>5.7.17</hutool>
         <hutool.captcha>5.8.28</hutool.captcha>
         <oshi>6.8.0</oshi>
+        <spring.ai>0.99.0</spring.ai>
     </properties>
 
     <dependencyManagement>
