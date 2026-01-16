@@ -48,19 +48,5 @@ public class JacksonObjectMapper extends ObjectMapper {
         //注册功能模块 例如，可以添加自定义序列化器和反序列化器
         this.registerModule(simpleModule);
 
-//        JavaTimeModule javaTimeModule = new JavaTimeModule();
-//        // 支持纯日期字符串转 LocalDateTime（如 "2025-06-27" -> 2025-06-27T00:00）
-//        javaTimeModule.addDeserializer(LocalDateTime.class,
-//                new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_FORMAT)));
-//
-//        // 保持原格式支持
-//        javaTimeModule.addDeserializer(LocalDateTime.class,
-//                new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_FORMAT)));
-//
-//        javaTimeModule.addSerializer(LocalDate.class,
-//                new LocalDateSerializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_FORMAT)));
-//        javaTimeModule.addDeserializer(LocalDate.class,
-//                new LocalDateDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_FORMAT)));
-//        this.registerModule(javaTimeModule);
     }
 }

@@ -3,9 +3,9 @@ package com.cm.service.serviceImpl;
 import com.alibaba.fastjson.JSON;
 import com.cm.WebSocketServer.ChatMessageWebSocketServer;
 import com.cm.annotations.RedisCache;
+import com.cm.annotations.RedisCacheEvict;
 import com.cm.constant.MapConstant;
 import com.cm.constant.RedisConstant;
-import com.cm.constant.TypeConstant;
 import com.cm.context.BaseContext;
 import com.cm.dto.ChatSessionDTO;
 import com.cm.dto.ChatSessionListDTO;
@@ -26,10 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -56,6 +53,9 @@ public class ChatServiceImpl implements ChatService {
      */
     @Override
     @Transactional
+    @RedisCacheEvict(value = {
+            @RedisCacheEvict.CacheKeyConfig(keyPrefix = RedisConstant.CHAT_MESSAGE_LIST, keyParts = "#chatSessionDTO.currentId")
+    })
     public void createChat(ChatSessionDTO chatSessionDTO) {
         Long currentId = BaseContext.getCurrentId();
         if (chatSessionDTO.getSessionType() == 1) {
@@ -99,6 +99,8 @@ public class ChatServiceImpl implements ChatService {
             chatSessionMemberByDTO.setUserId(chatSessionDTO.getUserId());
             chatSessionMemberByDTO.setUserType(chatSessionDTO.getUserType());
             chatSessionMemberByDTO.setNickname(chatSessionDTO.getNickname());
+            Object opponentAvatar = redisTemplate.opsForHash().get(RedisConstant.JWT_ID_KEY + chatSessionDTO.getUserId(), MapConstant.AVATAR);
+            chatSessionMemberByDTO.setAvatar(String.valueOf(opponentAvatar));
             chatSessionMemberByDTO.setCreateTime(LocalDateTime.now());
             chatSessionMemberByDTO.setUpdateTime(LocalDateTime.now());
             chatSessionMemberByDTO.setCreateUser(currentId);
@@ -114,6 +116,8 @@ public class ChatServiceImpl implements ChatService {
             chatSessionMemberWithCurrent.setUserType(userType);
             String realName = currentUserInfo.get(MapConstant.REAL_NAME).toString();
             chatSessionMemberWithCurrent.setNickname(realName);
+            String avatar = String.valueOf(currentUserInfo.get(MapConstant.AVATAR));
+            chatSessionMemberWithCurrent.setAvatar(avatar);
             chatSessionMemberWithCurrent.setCreateTime(LocalDateTime.now());
             chatSessionMemberWithCurrent.setUpdateTime(LocalDateTime.now());
             chatSessionMemberWithCurrent.setCreateUser(currentId);
@@ -131,13 +135,14 @@ public class ChatServiceImpl implements ChatService {
      * @param chatSessionListDTO 查询参数
      * @return 会话列表
      */
-    @RedisCache(keyPrefix = "chat:session:list:", keyParts = {
-            "#chatSessionListDTO.pageNum", "#chatSessionListDTO.pageSize",
-            "#chatSessionListDTO.sessionName", "#chatSessionListDTO.nickname",
-            "#chatSessionListDTO.userId"
-    }, expireTime = 1, timeUnit = TimeUnit.DAYS)
     @Override
     public PageResult getChatSessionList(ChatSessionListDTO chatSessionListDTO) {
+        Long currentId = BaseContext.getCurrentId();
+        String chatSessionList = redisTemplate.opsForValue().get(RedisConstant.CHAT_SESSION_LIST + currentId);
+        if (chatSessionList != null){
+            redisTemplate.expire(RedisConstant.CHAT_SESSION_LIST + currentId, 1, TimeUnit.HOURS);
+            return JSON.parseObject(chatSessionList, PageResult.class);
+        }
         PageHelper.startPage(chatSessionListDTO.getPageNum(), chatSessionListDTO.getPageSize());
         Page<ChatSessionListVO> page = chatMapper.findChatSessionList(chatSessionListDTO);
         for (ChatSessionListVO session : page.getResult()) {
@@ -156,10 +161,15 @@ public class ChatServiceImpl implements ChatService {
                 }
             }
         }
-        return PageResult.builder()
+        PageResult pageResult = PageResult.builder()
                 .total(page.getTotal())
                 .records(page.getResult())
                 .build();
+        //json化pageResult
+        String json = JSON.toJSONString(pageResult);
+        redisTemplate.opsForValue().set(RedisConstant.CHAT_SESSION_LIST + currentId, json);
+        redisTemplate.expire(RedisConstant.CHAT_SESSION_LIST + currentId, 1, TimeUnit.HOURS);
+        return pageResult;
     }
 
     @Override
@@ -187,7 +197,15 @@ public class ChatServiceImpl implements ChatService {
             return result;
         } else {
             //Redis 中没有数据，从数据库查询
-            return chatMapper.findChatMessagesBySessionId(sessionId);
+            List<ChatMessageVO> chatMessagesVOS = chatMapper.findChatMessagesBySessionId(sessionId);
+            //按照发送时间的顺序返回
+            chatMessagesVOS.sort(Comparator.comparing(ChatMessageVO::getSendTime));
+            //缓存数据
+            chatMessagesVOS.forEach(messageVO -> {
+                redisTemplate.opsForList().leftPush(redisKey, JSON.toJSONString(messageVO));
+            });
+            redisTemplate.expire(redisKey, 1, TimeUnit.HOURS);
+            return chatMessagesVOS;
         }
     }
 
@@ -198,49 +216,58 @@ public class ChatServiceImpl implements ChatService {
      */
     @Override
     public void sendMessage(SendChatMessageDTO sendChatMessageDTO) {
-        Long currentId = BaseContext.getCurrentId();
-        Long sessionId = sendChatMessageDTO.getSessionId();
-        //从缓存中获取获取对方用户id
-        Object opponentId = redisTemplate.opsForHash().get(RedisConstant.CHAT_OPPONENT + currentId, sessionId.toString());
-        if (opponentId == null) {
-            //根据会话id获取聊天会话成员表中的对方用户id并存入redis
-            opponentId = chatMapper.findOpponentId(sessionId, currentId);
-            redisTemplate.opsForHash().put(RedisConstant.CHAT_OPPONENT + currentId, sessionId.toString(), opponentId.toString());
-            //设置过期时间
-            redisTemplate.expire(RedisConstant.CHAT_OPPONENT + currentId, 1, TimeUnit.HOURS);
-        } else {
-            //设置过期时间
-            redisTemplate.expire(RedisConstant.CHAT_OPPONENT + currentId, 1, TimeUnit.HOURS);
-        }
-        //构造消息对象
-        Map<String, Object> messageData = new HashMap<>();
-        messageData.put("messageType", sendChatMessageDTO.getMessageType());
-        messageData.put("content", sendChatMessageDTO.getContent());
-        messageData.put("quoteMessageId", sendChatMessageDTO.getQuoteMessageId());
-        messageData.put("status", sendChatMessageDTO.getStatus());
-        messageData.put("sessionId", sessionId);
-        messageData.put("senderId", currentId);
-        messageData.put("sendTime", LocalDateTime.now());
-        Object userType = redisTemplate.opsForHash().get(RedisConstant.JWT_ID_KEY + currentId, MapConstant.USER_TYPE);
-        messageData.put("senderType", userType);
+        if (sendChatMessageDTO.getMessageType() == 1) {
+            Long currentId = BaseContext.getCurrentId();
+            Long sessionId = sendChatMessageDTO.getSessionId();
+            //从缓存中获取获取对方用户信息
+            Object opponentId = redisTemplate.opsForHash().get(RedisConstant.CHAT_OPPONENT + currentId, sessionId.toString());
+            if (opponentId == null) {
+                //根据会话id获取聊天会话成员表中的对方用户信息并存入redis
+                opponentId = chatMapper.findOpponentId(sessionId, currentId);
+                redisTemplate.opsForHash().put(RedisConstant.CHAT_OPPONENT + currentId, sessionId.toString(), opponentId.toString());
+                //设置过期时间
+                redisTemplate.expire(RedisConstant.CHAT_OPPONENT + currentId, 1, TimeUnit.HOURS);
+            } else {
+                //设置过期时间
+                redisTemplate.expire(RedisConstant.CHAT_OPPONENT + currentId, 1, TimeUnit.HOURS);
+            }
+            //构造消息对象
+            Map<String, Object> messageData = new HashMap<>();
+            messageData.put("messageType", sendChatMessageDTO.getMessageType());
+            messageData.put("content", sendChatMessageDTO.getContent());
+            messageData.put("quoteMessageId", sendChatMessageDTO.getQuoteMessageId());
+            messageData.put("status", sendChatMessageDTO.getStatus());
+            messageData.put("sessionId", sessionId);
+            messageData.put("senderId", currentId);
+            messageData.put("sendTime", LocalDateTime.now());
+            Map<Object, Object> userInfo = redisTemplate.opsForHash().entries(RedisConstant.JWT_ID_KEY + currentId);
+            Object userType = userInfo.get("userType");
+            messageData.put("senderType", userType);
+            messageData.put("type", "chat_message");
+            Object realName = userInfo.get("realName");
+            messageData.put("nickname", realName.toString());
+            Object avatar = userInfo.get("avatar");
+            messageData.put("avatar", avatar.toString());
+            //将消息对象json化
+            String message = JSON.toJSONString(messageData);
+            ChatMessageWebSocketServer.sendMessageToUser(Long.valueOf(opponentId.toString()), message);
+            //补充参数并存储到redis中
+            messageData.put("createTime", LocalDateTime.now());
+            messageData.put("updateTime", LocalDateTime.now());
+            messageData.put("createUser", currentId);
+            messageData.put("updateUser", currentId);
+            String s = JSON.toJSONString(messageData);
+            // 存储到 Redis List 中，按时间顺序
+            String redisKey = RedisConstant.CHAT_MESSAGE_LIST + sessionId;
+            redisTemplate.opsForList().leftPush(redisKey, s);
+            // 限制列表长度，只保留最近100条消息
+            redisTemplate.opsForList().trim(redisKey, 0, 99);
+            redisTemplate.expire(redisKey, 1, TimeUnit.HOURS);
+            //rabbitMq异步处理请求
+            rabbitTemplate.convertAndSend("chat.message.exchange", "chat.message.save", messageData);
+        }else if (sendChatMessageDTO.getMessageType() == 2) {
 
-        //将消息对象json化
-        String message = JSON.toJSONString(messageData);
-        ChatMessageWebSocketServer.sendMessageToUser(Long.valueOf(opponentId.toString()), message);
-        //补充参数并存储到redis中
-        messageData.put("createTime", LocalDateTime.now());
-        messageData.put("updateTime", LocalDateTime.now());
-        messageData.put("createUser", currentId);
-        messageData.put("updateUser", currentId);
-        String s = JSON.toJSONString(messageData);
-        // 存储到 Redis List 中，按时间顺序
-        String redisKey = RedisConstant.CHAT_MESSAGE_LIST + sessionId;
-        redisTemplate.opsForList().leftPush(redisKey, s);
-        // 限制列表长度，只保留最近100条消息
-        redisTemplate.opsForList().trim(redisKey, 0, 99);
-        redisTemplate.expire(redisKey, 1, TimeUnit.HOURS);
-        //rabbitMq异步处理请求
-        rabbitTemplate.convertAndSend("chat.message.exchange","chat.message.save", messageData);
+        }
     }
 
 

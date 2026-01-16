@@ -207,7 +207,7 @@
 
 
     <select id="listStudent" resultType="com.cm.vo.StudentListVO">
-        select user.real_name, user.phone, user.email, student.student_no, user.gender
+        select user.real_name, user.phone, user.email, student.student_no, user.gender,user.id
         from course_selection
         left join student on course_selection.student_id = student.id
         left join user on student.user_id = user.id

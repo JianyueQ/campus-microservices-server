@@ -46,9 +46,15 @@ public class ChatSessionDTO implements Serializable {
     private String nickname;
 
     /**
+     * 当前用户id
+     */
+    private Long currentId;
+
+    /**
      * 用户类型
      */
     private Integer userType;
+
 
     @AssertTrue(message = "会话类型不正确")
     public boolean isSessionTypeValid() {

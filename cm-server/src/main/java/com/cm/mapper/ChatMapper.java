@@ -12,6 +12,7 @@ import com.github.pagehelper.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 
@@ -64,11 +65,12 @@ public interface ChatMapper {
 
     /**
      * 获取会话对象ID
+     *
      * @param sessionId 会话ID
      * @param currentId 当前登录用户ID
      * @return 会话对象ID
      */
-    Long findOpponentId(@Param("sessionId") Long sessionId, @Param("currentId") Long currentId);
+     Object findOpponentId(@Param("sessionId") Long sessionId, @Param("currentId") Long currentId);
 
     /**
      * 获取会话对象消息列表
@@ -82,4 +84,6 @@ public interface ChatMapper {
      * @param message 消息
      */
     void saveChatMessage(ChatMessage message);
+
+    void updateChatSessionLastMessage(@Param("sessionId") Long sessionId,@Param("id") Long id,@Param("sendTime") LocalDateTime sendTime);
 }

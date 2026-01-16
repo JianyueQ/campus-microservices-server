@@ -88,11 +88,6 @@ public class LogAspect {
             // 获取请求参数
             String params = Arrays.toString(joinPoint.getArgs());
             operationLog.setRequestParam(params);
-            // 设置执行时间和状态
-            long startTime = TIME_THREADLOCAL.get();
-            long endTime = System.currentTimeMillis();
-            operationLog.setExecutionTime(endTime - startTime);
-
             // 设置操作状态和结果
             if (e != null) {
                 // 失败
@@ -104,6 +99,10 @@ public class LogAspect {
                 // 设置返回参数
                 operationLog.setResponseResult(jsonResult != null ? jsonResult.toString() : "");
             }
+            // 设置执行时间和状态
+            long startTime = TIME_THREADLOCAL.get();
+            long endTime = System.currentTimeMillis();
+            operationLog.setExecutionTime(endTime - startTime);
             //存储到数据库
             AsyncManager.me().execute(AsyncFactory.recordOper(operationLog));
         } catch (Exception ex) {

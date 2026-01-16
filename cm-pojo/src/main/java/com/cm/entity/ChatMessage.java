@@ -70,6 +70,16 @@ public class ChatMessage {
     private LocalDateTime sendTime;
 
     /**
+     * 发送者昵称
+     */
+    private String nickname;
+
+    /**
+     * 头像
+     */
+    private String avatar;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

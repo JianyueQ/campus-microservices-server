@@ -19,6 +19,7 @@
         <module>cm-server</module>
         <module>cm-pojo</module>
         <module>cm-common</module>
+        <module>cm-McpServer</module>
     </modules>
 
     <properties>
@@ -41,7 +42,7 @@
         <hutool>5.7.17</hutool>
         <hutool.captcha>5.8.28</hutool.captcha>
         <oshi>6.8.0</oshi>
-        <spring.ai>0.99.0</spring.ai>
+
     </properties>
 
     <dependencyManagement>

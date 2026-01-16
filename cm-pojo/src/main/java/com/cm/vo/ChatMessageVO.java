@@ -1,5 +1,6 @@
 package com.cm.vo;
 
+import com.cm.entity.ChatSessionMember;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +24,16 @@ public class ChatMessageVO implements Serializable {
     private Long senderId;
 
     /**
+     * 消息状态
+     */
+    private Integer status;
+
+    /**
+     * 发送者类型
+     */
+    private String senderType;
+
+    /**
      * 消息类型
      */
     private Integer messageType;
@@ -42,4 +53,13 @@ public class ChatMessageVO implements Serializable {
      */
     private LocalDateTime sendTime;
 
+    /**
+     * 发送者昵称
+     */
+    private String nickname;
+
+    /**
+     * 头像
+     */
+    private String avatar;
 }

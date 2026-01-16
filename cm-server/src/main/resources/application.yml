@@ -29,10 +29,31 @@ spring:
       max-request-size: 1GB
   ai:
     deepseek:
-      api-key: sk-99b7a646f20b4915b8cc0efe1ab694bf
+      api-key: ${DEEPSEEK_API_KEY}
       chat:
         options:
           model: deepseek-chat
+    dashscope:
+      embedding:
+        options:
+          model: text-embedding-v3
+      api-key: ${DASHSCOPE_API_KEY}
+    vectorstore:
+      redis:
+        initialize-schema: true
+        index-name: cm-vectorstore
+        prefix: "cm-vectorstore-prefix:"
+#    mcp:
+#      client:
+#        type: async
+#        #请求超时时间
+#        request-timeout: 60s
+#        toolcallback:
+#          enabled: true
+#        sse:
+#          connections:
+#            mcp-server:
+#              url: ${cm.mcp.server.url}
   rabbitmq:
     host: ${cm.rabbitmq.host}
     port: ${cm.rabbitmq.port}
@@ -46,6 +67,16 @@ spring:
     publisher-returns: true
     template:
       mandatory: true
+    # 重试机制开启,重试次数3次
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+
+
 
 
 mybatis:

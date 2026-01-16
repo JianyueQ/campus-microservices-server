@@ -15,6 +15,11 @@ import java.io.Serializable;
 public class StudentListVO implements Serializable {
 
     /**
+     *  id
+     */
+    private Long id;
+
+    /**
      * 真实姓名
      */
     private String realName;

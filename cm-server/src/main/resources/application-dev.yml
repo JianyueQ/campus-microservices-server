@@ -13,11 +13,14 @@ cm:
     bucket-name: sky-take-out-0011
   redis:
     database: 4
-    host: localhost
+    host: 192.168.127.140
     port: 6379
     password: 123456
   rabbitmq:
-    host: 192.168.127.139
+    host: 192.168.127.140
     port: 5672
     username: cmuser
     password: cmuser
+  mcp:
+    server:
+      url: http://localhost:8889

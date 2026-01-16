@@ -70,7 +70,7 @@
         </trim>
     </insert>
 
-    <insert id="saveChatMessage">
+    <insert id="saveChatMessage" useGeneratedKeys="true" keyProperty="id">
         insert into chat_message
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="sessionId != null">session_id,</if>
@@ -105,6 +105,12 @@
             <if test="updateUser != null">#{updateUser},</if>
         </trim>
     </insert>
+    <update id="updateChatSessionLastMessage">
+        update chat_session
+        set last_message_id = #{id},
+            last_message_time = #{sendTime}
+        where id = #{sessionId}
+    </update>
 
     <select id="findPrivateChatSession" resultType="java.lang.Long">
         select distinct cs.id
@@ -146,7 +152,24 @@
         limit 1
     </select>
 
-    <select id="findOpponentId" resultType="java.lang.Long">
+    <select id="findChatMessagesBySessionId" resultType="com.cm.vo.ChatMessageVO">
+        select chat_message.sender_id,
+               chat_message.message_type,
+               chat_message.content,
+               chat_message.quote_message_id,
+               chat_message.send_time,
+               chat_message.sender_type,
+               chat_message.status,
+               chat_message.avatar,
+               chat_message.nickname
+        from chat_message
+        where chat_message.session_id = #{sessionId}
+          and chat_message.is_deleted = 0
+        order by chat_message.send_time desc
+    </select>
+
+
+    <select id="findOpponentId" resultType="java.lang.Object">
         select chat_session_member.user_id
         from chat_session_member
         where session_id = #{sessionId}
@@ -155,16 +178,5 @@
         limit 1
     </select>
 
-    <select id="findChatMessagesBySessionId" resultType="com.cm.vo.ChatMessageVO">
-        select chat_message.sender_id,
-               chat_message.message_type,
-               chat_message.content,
-               chat_message.quote_message_id,
-               chat_message.send_time
-        from chat_message
-        where chat_message.session_id = #{sessionId}
-          and chat_message.is_deleted = 0
-        order by chat_message.send_time desc
-    </select>
 
 </mapper>

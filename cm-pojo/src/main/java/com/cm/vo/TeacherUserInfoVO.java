@@ -1,5 +1,6 @@
 package com.cm.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +17,11 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class TeacherUserInfoVO implements Serializable {
+
+    /**
+     * 用户id
+     */
+    private Long id;
 
     /**
      * 教师id

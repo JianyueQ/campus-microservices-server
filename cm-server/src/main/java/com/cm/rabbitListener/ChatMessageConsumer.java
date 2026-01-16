@@ -53,7 +53,8 @@ public class ChatMessageConsumer {
                 log.warn("quoteMessageId 格式错误: {}", quoteMsgIdObj);
             }
         }
-
+        message.setNickname(getStringValue(messageData, "nickname", ""));
+        message.setAvatar(getStringValue(messageData, "avatar", ""));
         message.setStatus(getIntegerValue(messageData, "status", 0));
         message.setSendTime(getLocalDateTimeValue(messageData, "sendTime"));
         message.setCreateTime(getLocalDateTimeValue(messageData, "createTime"));
@@ -63,5 +64,7 @@ public class ChatMessageConsumer {
 
         // 保存消息
         chatMapper.saveChatMessage(message);
+        //修改会话last_message_time和last_message_id
+        chatMapper.updateChatSessionLastMessage(message.getSessionId(), message.getId(), message.getSendTime());
     }
 }

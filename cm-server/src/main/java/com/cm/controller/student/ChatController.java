@@ -36,6 +36,7 @@ public class ChatController {
     @PostMapping("/createChatSession")
     public Result<String> createChat(@RequestBody @Valid ChatSessionDTO chatSessionDTO) {
         log.info("创建会话: {}", chatSessionDTO);
+        chatSessionDTO.setCurrentId(BaseContext.getCurrentId());
         chatService.createChat(chatSessionDTO);
         return Result.success();
     }
@@ -54,8 +55,8 @@ public class ChatController {
     /**
      * 获取聊天消息
      */
-    @GetMapping("/listChatMessage")
-    public Result<List<ChatMessageVO>> listChatMessage(@RequestParam Long sessionId) {
+    @GetMapping("/listChatMessage/{sessionId}")
+    public Result<List<ChatMessageVO>> listChatMessage(@PathVariable Long sessionId) {
         log.info("获取聊天消息: {}", sessionId);
         List<ChatMessageVO> chatMessageVO = chatService.getChatMessageList(sessionId);
         return Result.success(chatMessageVO);

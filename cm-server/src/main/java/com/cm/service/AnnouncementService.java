@@ -2,6 +2,7 @@ package com.cm.service;
 
 import com.cm.dto.AnnouncementDTO;
 import com.cm.dto.AnnouncementPageDTO;
+import com.cm.entity.Announcement;
 import com.cm.result.PageResult;
 import com.cm.vo.AnnouncementDetailsVO;
 
@@ -49,4 +50,9 @@ public interface AnnouncementService {
      */
     Integer browseCount(Long id);
 
+    /**
+     * 使用AI代理添加公告
+     * @param announcement 添加的数据
+     */
+    void addAnnouncementWithAiAgent(Announcement announcement);
 }

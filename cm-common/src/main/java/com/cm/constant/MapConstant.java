@@ -13,4 +13,6 @@ public class MapConstant {
     public static final String USER_TOKEN = "token";
     public static final String SUPER_ADMIN = "superAdmin";
     public static final String REAL_NAME = "realName";
+    public static final String AVATAR = "avatar";
+    public static final String ROLE_ID = "roleId";
 }

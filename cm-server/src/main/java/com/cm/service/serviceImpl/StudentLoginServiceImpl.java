@@ -142,6 +142,8 @@ public class StudentLoginServiceImpl implements StudentLoginService {
         map.put(MapConstant.STATUS, String.valueOf(user.getStatus()));
         map.put(MapConstant.USER_TOKEN, token);
         map.put(MapConstant.REAL_NAME, user.getRealName());
+        map.put(MapConstant.AVATAR, user.getAvatar());
+        map.put(MapConstant.ROLE_ID, user.getStudent().getId().toString());
         return map;
     }
 }

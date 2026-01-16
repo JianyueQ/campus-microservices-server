@@ -20,6 +20,11 @@ public class SendChatMessageDTO implements Serializable {
     private Long sessionId;
 
     /**
+     * 会话类型
+     */
+    private Integer sessionType;
+
+    /**
      * 消息类型（1:文本, 2:图片, 3:文件, 4:语音）
      */
     private Integer messageType;

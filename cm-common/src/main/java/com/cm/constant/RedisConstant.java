@@ -57,4 +57,6 @@ public class RedisConstant {
     public static final String CHAT_OPPONENT = "chat:opponent:";
     public static final String CHAT_MESSAGE_LIST = "chat:message:list:";
 
+    public static final String CHAT_SESSION_LIST = "chat:session:list:";
+    public static final String CHAT_HISTORY_PREFIX = "chat:history:";
 }

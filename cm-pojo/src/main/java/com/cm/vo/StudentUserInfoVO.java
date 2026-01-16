@@ -25,7 +25,6 @@ public class StudentUserInfoVO implements Serializable {
     /**
      * 用户id
      */
-    @JsonIgnore
     private Long id;
 
     /**

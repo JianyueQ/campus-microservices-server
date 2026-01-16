@@ -159,12 +159,20 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         if (announcement.getReadCount() > readCountObj) {
             readCount = announcement.getReadCount();
             //将数据库中的浏览数量赋给Redis
-            redisTemplate.opsForHash().put(redisKey, field, announcement.getReadCount());
+            redisTemplate.opsForHash().put(redisKey, field, String.valueOf(readCount));
         } else {
             //将Redis中的浏览数量返回
             readCount = readCountObj;
         }
         return readCount;
+    }
+
+    @RedisCacheEvict({
+            @RedisCacheEvict.CacheKeyConfig(keyPrefix = "announcement:list:", isPattern = true)
+    })
+    @Override
+    public void addAnnouncementWithAiAgent(Announcement announcement) {
+        announcementMapper.addAnnouncement(announcement);
     }
 
 

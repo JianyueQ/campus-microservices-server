@@ -3,7 +3,7 @@
 <mapper namespace="com.cm.mapper.StudentLoginMapper">
 
     <sql id="BaseResult">
-        select id, username, password, real_name, status, user_type
+        select id, username, password, real_name, status, user_type, avatar
         from user
     </sql>
 
@@ -14,6 +14,7 @@
         <result column="real_name" property="realName" />
         <result column="status" property="status" />
         <result column="user_type" property="userType" />
+        <association property="student" column="id" javaType="student" select="getStudentById"/>
     </resultMap>
 
     <select id="getStudentByUser" resultMap="BaseResultMap">
@@ -22,6 +23,11 @@
             <if test="username != null and username != ''">and username = #{username} </if>
             and user_type = 1 and is_deleted = 0
         </where>
+    </select>
+
+    <select id="getStudentById" resultType="com.cm.entity.Student">
+        select id from student
+        where user_id = #{id}
     </select>
 
     <select id="getStudentByUsername" resultType="com.cm.entity.User">

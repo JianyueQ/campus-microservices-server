@@ -41,6 +41,11 @@ public class ChatSessionMember implements Serializable {
     private String nickname;
 
     /**
+     * 头像
+     */
+    private String avatar;
+
+    /**
      * 角色（1:普通成员, 2:管理员, 3:群主）
      */
     private Integer role;

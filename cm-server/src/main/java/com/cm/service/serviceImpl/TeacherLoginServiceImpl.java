@@ -139,6 +139,8 @@ public class TeacherLoginServiceImpl implements TeacherLoginService {
         map.put(MapConstant.STATUS, String.valueOf(user.getStatus()));
         map.put(MapConstant.USER_TOKEN, token);
         map.put(MapConstant.REAL_NAME, user.getRealName());
+        map.put(MapConstant.ROLE_ID, String.valueOf(user.getTeacher().getId()));
+        map.put(MapConstant.AVATAR, user.getAvatar());
         return map;
     }
 }

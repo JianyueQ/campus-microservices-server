@@ -105,7 +105,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             log.info("设置考勤结束任务，延迟时间: {} 毫秒", delay);
             if (delay > 0) {
 //                AsyncManager.me().execute(AsyncFactory.updateAttendanceStatusTask(attendanceInitiate.getId()), delay);
-                //rabbitMQ使用延迟队列
+                //rabbitMQ 延迟消息
                 rabbitTemplate.convertAndSend("attendance.delay.exchange", "attendance.delay.message.update", attendanceInitiateId,message -> {
                     message.getMessageProperties().setDelayLong(delay);
                     return message;
